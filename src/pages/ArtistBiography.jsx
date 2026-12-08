@@ -1,3 +1,5 @@
+import portrait from "../assets/images/portrait-riverside-mobile.jpg";
+
 const biography = {
   hu: [
     {
@@ -40,7 +42,9 @@ const biography = {
 export default function ArtistBiography({ lang }) {
   return (
     <section id="palyam" className="epk-section epk-section-tinted" aria-labelledby="artist-bio-heading">
-      <div className="epk-wrap">
+      <div className="epk-wrap epk-background-layout">
+        <img className="epk-background-portrait" src={portrait} alt={lang === "hu" ? "Körmendi Richárd portréja" : "Portrait of Richard Körmendi"} loading="lazy" />
+        <div className="epk-background-copy">
         <h2 id="artist-bio-heading">{lang === "hu" ? "Szakmai háttér" : "Background"}</h2>
         <p className="epk-background-intro">{lang === "hu"
           ? "Körmendi Richárd 2024-ben szerzett klasszikus énekdiplomát a nagyváradi Partiumi Keresztény Egyetemen. Prózai és zenés szerepekben is játszott, a János vitéz címszerepében Erdélyben turnézott."
@@ -48,6 +52,7 @@ export default function ArtistBiography({ lang }) {
         <div className="epk-digital-background">
           <h3>{biography[lang][3].title}</h3>
           <p>{biography[lang][3].text}</p>
+        </div>
         </div>
         <details className="epk-more">
           <summary>{lang === "hu" ? "Részletes pálya és szerepek" : "Training, career and stage roles"}</summary>

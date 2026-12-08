@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, AudioLines, Camera, Gem, Music2, Play, X } from "lucide-react";
+import { ArrowUpRight, AudioLines, Camera, Gem, Music2, Play } from "lucide-react";
 import { useLang } from "../context/LanguageContext";
 import { musicVideos, musicalPerformance } from "../data/featuredMusic";
 import VideoCard from "../components/VideoCard";
@@ -130,43 +130,29 @@ function BackToTop({ menuRef, hu }) {
   );
 }
 
-function HeroPortrait({ artistProfile, hu, onPlay }) {
-  const dialog = useRef(null);
-  const video = useRef(null);
+function HeroPortrait({ artistProfile, hu, playing, onPlay }) {
   const label = hu ? "Bemutatkozó videó" : "Introduction video (in Hungarian)";
-
-  function openVideo() {
-    const player = video.current;
-    dialog.current.showModal();
-    onPlay();
-    if (!player.hasAttribute("src")) player.src = "/media/bemutatkozas.mp4";
-    player.play().catch(() => {
-      // The native controls remain available if the browser blocks playback.
-    });
+  if (artistProfile) {
+    return (
+      <div className="epk-intro-hero">
+        {playing ? (
+          <video src="/media/bemutatkozas.mp4" poster="/media/bemutatkozas-poster.jpg"
+            controls autoPlay playsInline aria-label={label} />
+        ) : (
+          <button type="button" onClick={onPlay} aria-label={label}>
+            <img src="/media/bemutatkozas-poster.jpg" alt="" fetchPriority="high" />
+            <span className="epk-intro-hero-label"><Play size={22} fill="currentColor" aria-hidden="true" />{label}</span>
+          </button>
+        )}
+      </div>
+    );
   }
-
   return (
     <div className="epk-hero-visual">
       <picture className="epk-hero-photo">
         <source media="(max-width: 760px)" srcSet={portraitMobile} />
         <img src={portraitWide} alt={hu ? "Körmendi Richárd portréja" : "Portrait of Richard Körmendi"} fetchPriority="high" />
       </picture>
-      {artistProfile && (
-        <>
-          <button type="button" className="epk-intro-trigger" aria-haspopup="dialog" onClick={openVideo}>
-            <span><Play size={20} fill="currentColor" aria-hidden="true" /></span>
-            {label}
-          </button>
-          <dialog className="epk-intro-dialog" ref={dialog} aria-label={label} onClose={() => video.current.pause()}>
-            <form method="dialog">
-              <button type="submit" aria-label={hu ? "Bezárás" : "Close"}>
-                <X size={20} aria-hidden="true" />
-              </button>
-            </form>
-            <video ref={video} controls playsInline aria-label={label} />
-          </dialog>
-        </>
-      )}
     </div>
   );
 }
@@ -206,7 +192,6 @@ export default function Epk({ artistProfile = false }) {
       {artistProfile ? <ReadingProgress /> : <Navbar />}
       <main id={artistProfile ? "eleje" : undefined} tabIndex={artistProfile ? -1 : undefined}>
         <section className="epk-hero" aria-labelledby="epk-name">
-          <HeroPortrait artistProfile={artistProfile} hu={hu} onPlay={() => setPlaying(null)} />
           <div className="epk-hero-copy">
             <h1 id="epk-name">{hu ? "Körmendi Richárd" : "Richard Körmendi"}</h1>
             <p className="epk-lead">{artistProfile
@@ -239,6 +224,7 @@ export default function Epk({ artistProfile = false }) {
               </div>
             )}
           </div>
+          <HeroPortrait artistProfile={artistProfile} hu={hu} playing={playing === "intro"} onPlay={() => setPlaying("intro")} />
         </section>
 
         {artistProfile ? (
@@ -281,8 +267,8 @@ export default function Epk({ artistProfile = false }) {
             <div className="epk-wrap">
               <h2 id="epk-performance-heading">{hu ? "Milyen fellépésekre hívhatsz?" : "Live performances"}</h2>
               <p>{hu
-                ? "Kulturális rendezvényekre, zenés estekre és egyedi alkalmakra is hívhatsz. A dalokat és a műsor hosszát közösen egyeztetjük."
-                : "Available for cultural events, music evenings and private occasions. We can agree on the songs and running time together."}</p>
+                ? "Magyar és külföldi örökzöldek, akusztikus pop- és rockdalok, nápolyi dallamok, valamint saját szerzemények közül állítom össze a műsort. Meghitt zenés esthez és lendületesebb rendezvényhez is válogathatunk dalokat. A repertoárt és a műsor hosszát az alkalomhoz igazítva, közösen egyeztetjük."
+                : "My repertoire includes Hungarian and international favourites, acoustic pop and rock, Neapolitan songs and original music. We can choose songs for an intimate music evening or a livelier event, and agree on the repertoire and running time to suit the occasion."}</p>
               <a className="epk-button" href="#kapcsolat">{hu ? "Beszéljünk a fellépésről" : "Discuss a booking"} →</a>
             </div>
           </section>
@@ -360,7 +346,7 @@ export default function Epk({ artistProfile = false }) {
         {artistProfile && <ArtistBiography lang={lang} />}
         {artistProfile && <ArtistStagePhotos lang={lang} />}
 
-        <section className={artistProfile ? "epk-section" : "epk-section epk-section-tinted"} aria-labelledby="epk-photos-heading">
+        <section className={artistProfile ? "epk-section epk-press-photo-section" : "epk-section epk-section-tinted"} aria-labelledby="epk-photos-heading">
           <div className="epk-wrap">
             <h2 id="epk-photos-heading">{artistProfile
               ? (hu ? "Letölthető sajtófotók" : "Downloadable press photos")
