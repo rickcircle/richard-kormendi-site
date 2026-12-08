@@ -445,20 +445,26 @@
   text-decoration: none;
 }
 .epk-music-nav a:hover { border-color: var(--epk-accent); }
-.epk-music-group { scroll-margin-top: 24px; }
+.epk-music-group {
+  scroll-margin-top: 24px;
+  padding: clamp(1rem, 2.5vw, 1.75rem);
+  border: 1px solid var(--epk-line);
+  border-radius: 16px;
+  background: #15110f;
+}
 .epk-music-group + .epk-music-group {
-  margin-top: 2.5rem;
-  padding-top: 2rem;
-  border-top: 1px solid var(--epk-line);
+  margin-top: 2rem;
 }
 .epk .epk-music-group > h3 {
   margin: 0 0 1rem;
   font-size: clamp(1.25rem, 2.6vw, 1.65rem);
   font-weight: 650;
+  padding-left: 0.85rem;
+  border-left: 3px solid var(--epk-accent);
 }
 .epk-performance-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 .epk-performance-card { min-width: 0; }
-.epk-performance-card .epk-video-frame { width: 100%; aspect-ratio: 4 / 3; }
+.epk-performance-card .epk-video-frame { flex: none; min-height: 0; overflow: hidden; width: 100%; aspect-ratio: 4 / 3; }
 .epk-performance-card .epk-video-frame img { object-position: center 35%; }
 .epk-performance-card .epk-video-frame video {
   position: absolute;
@@ -488,7 +494,7 @@
   .epk-performance-card.is-playing { grid-template-columns: 1fr; }
   .epk-performance-card.is-playing .epk-video-frame { height: auto; aspect-ratio: 4 / 5; min-height: 0; }
   .epk .epk-performance-card.is-playing .epk-video-copy { border-left: 0; border-top: 1px solid var(--epk-line); }
-  .epk-music-group + .epk-music-group { margin-top: 2rem; padding-top: 1.5rem; }
+  .epk-music-group + .epk-music-group { margin-top: 1.5rem; }
 }
 @media print {
   .epk-music-nav { display: none; }
@@ -517,4 +523,30 @@
 }
 @media print {
   .epk-platforms-secondary { display: none; }
+}
+
+/* Clear chapter boundaries without changing the existing palette. */
+.epk-profile .epk-video-frame > button { position: absolute; inset: 0; }
+.epk-profile main > .epk-section {
+  border-top: 1px solid var(--epk-line);
+  padding-block: clamp(2rem, 4vw, 3.5rem) !important;
+}
+/* Override the shared mobile section spacing for nested category panels. */
+.epk-profile .epk-music-group { padding-block: clamp(1rem, 2.5vw, 1.75rem) !important; }
+.epk-profile .epk-section h2::before {
+  content: "";
+  display: block;
+  width: 40px;
+  height: 3px;
+  margin-bottom: 0.85rem;
+  background: var(--epk-accent);
+  border-radius: 3px;
+}
+.epk-profile #videoklipek { background: #15110f; }
+.epk-profile .epk-contact { background: var(--epk-tint); }
+.epk-profile .epk-contact h2::before { margin-inline: auto; }
+@media print {
+  .epk-music-group { background: none; border-color: #ccc; padding: 1rem; }
+  .epk-profile main > .epk-section, .epk-profile .epk-music-group { padding-block: 0.8rem !important; }
+  .epk-profile .epk-section h2::before { display: none; }
 }
