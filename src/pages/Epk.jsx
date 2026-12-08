@@ -18,6 +18,7 @@ import photoPortrait1 from "../assets/images/casting/casting-look-dramatic.jpg";
 import photoPortrait2 from "../assets/images/casting/casting-look-edgy.jpg";
 import photoSession from "../assets/images/photo-img3953.jpg";
 import "./Epk.css";
+import "../components/ProfileHeader.css";
 
 const email = "richard.kormendi@gmail.com";
 
@@ -136,7 +137,7 @@ function HeroPortrait({ artistProfile, hu, playing, onPlay }) {
   const label = hu ? "Bemutatkozó videó" : "Introduction video (in Hungarian)";
   if (artistProfile) {
     return (
-      <div className="epk-intro-hero">
+      <div className={`epk-intro-hero${playing ? " is-playing" : ""}`}>
         {playing ? (
           <video src="/media/bemutatkozas.mp4" poster="/media/bemutatkozas-poster.jpg"
             controls autoPlay playsInline aria-label={label} />
@@ -207,12 +208,13 @@ export default function Epk({ artistProfile = false }) {
             {artistProfile ? (
               <div className="epk-profile-identity">
                 <img className="epk-profile-avatar" src={profileCircle} alt={hu ? "Körmendi Richárd portréja" : "Portrait of Richard Körmendi"} fetchPriority="high" />
-                <h1 id="epk-name">{hu ? "Körmendi Richárd" : "Richard Körmendi"}</h1>
+                <div className="epk-identity-copy">
+                  <h1 id="epk-name">{hu ? "Körmendi Richárd" : "Richard Körmendi"}</h1>
+                  <p className="epk-lead">{hu ? "Klasszikus énekművész és dalszerző" : "Classical singer and songwriter"}</p>
+                </div>
               </div>
             ) : <h1 id="epk-name">{hu ? "Körmendi Richárd" : "Richard Körmendi"}</h1>}
-            <p className="epk-lead">{artistProfile
-              ? (hu ? "Klasszikus énekművész és dalszerző" : "Classical singer and songwriter")
-              : (hu ? "Klasszikus tenor a rock világában." : "A classical tenor in the world of rock.")}</p>
+            {!artistProfile && <p className="epk-lead">{hu ? "Klasszikus tenor a rock világában." : "A classical tenor in the world of rock."}</p>}
             {artistProfile && (
               <>
                 <p>{hu ? "Saját dalok, örökzöldek és nápolyi dallamok." : "Original songs, evergreen favourites and Neapolitan melodies."}</p>

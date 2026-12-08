@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Menu, X } from "lucide-react";
 
 const sections = [
   { id: "eleje", hu: "Bemutatkozás", en: "Introduction" },
@@ -13,7 +14,8 @@ const sections = [
 export default function ProfileNavigation({ hu }) {
   const [active, setActive] = useState("eleje");
   const nav = useRef(null);
-  const links = useRef({});
+  const toggle = useRef(null);
+  const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
     let frame = null;
@@ -42,20 +44,41 @@ export default function ProfileNavigation({ hu }) {
   }, []);
 
   useEffect(() => {
-    const item = links.current[active];
-    const list = item?.parentElement;
-    if (!list) return;
-    const left = item.offsetLeft - list.offsetLeft - (list.clientWidth - item.offsetWidth) / 2;
-    list.scrollTo({ left, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  }, [active]);
+    if (!expanded) return;
+    const dismiss = event => {
+      if (!nav.current.contains(event.target)) setExpanded(false);
+    };
+    const escape = event => {
+      if (event.key === "Escape") {
+        setExpanded(false);
+        toggle.current.focus();
+      }
+    };
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [expanded]);
+
+  const current = sections.find(section => section.id === active);
 
   return (
-    <nav ref={nav} className="epk-topnav" aria-label={hu ? "Az oldal tartalma" : "On this page"}>
-      <div className="epk-topnav-links">
-        {sections.map(section => (
-          <a key={section.id} ref={element => { links.current[section.id] = element; }}
+    <nav ref={nav} className={`epk-topnav${expanded ? " is-open" : ""}`} aria-label={hu ? "Az oldal tartalma" : "On this page"}>
+      <div className="epk-mobile-nav-bar">
+        <span className="epk-mobile-current"><small>{String(sections.indexOf(current) + 1).padStart(2, "0")} / 07</small><strong>{hu ? current.hu : current.en}</strong></span>
+        <button ref={toggle} type="button" className="epk-menu-toggle" aria-expanded={expanded} aria-controls="epk-section-links"
+          aria-label={expanded ? (hu ? "Menü bezárása" : "Close menu") : (hu ? "Menü megnyitása" : "Open menu")}
+          onClick={() => setExpanded(!expanded)}>
+          <span>{hu ? "Menü" : "Menu"}</span>{expanded ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}
+        </button>
+      </div>
+      <div className="epk-topnav-links" id="epk-section-links">
+        {sections.map((section, index) => (
+          <a key={section.id} onClick={() => setExpanded(false)}
             href={`#${section.id}`} aria-current={active === section.id ? "location" : undefined}>
-            {hu ? section.hu : section.en}
+            <span className="epk-nav-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><span>{hu ? section.hu : section.en}</span>
           </a>
         ))}
       </div>
