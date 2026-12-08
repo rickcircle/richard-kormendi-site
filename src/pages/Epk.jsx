@@ -192,6 +192,7 @@ export default function Epk({ artistProfile = false }) {
       {artistProfile ? <ReadingProgress /> : <Navbar />}
       <main id={artistProfile ? "eleje" : undefined} tabIndex={artistProfile ? -1 : undefined}>
         <section className="epk-hero" aria-labelledby="epk-name">
+          {!artistProfile && <HeroPortrait hu={hu} />}
           <div className="epk-hero-copy">
             <h1 id="epk-name">{hu ? "Körmendi Richárd" : "Richard Körmendi"}</h1>
             <p className="epk-lead">{artistProfile
@@ -224,7 +225,7 @@ export default function Epk({ artistProfile = false }) {
               </div>
             )}
           </div>
-          <HeroPortrait artistProfile={artistProfile} hu={hu} playing={playing === "intro"} onPlay={() => setPlaying("intro")} />
+          {artistProfile && <HeroPortrait artistProfile hu={hu} playing={playing === "intro"} onPlay={() => setPlaying("intro")} />}
         </section>
 
         {artistProfile ? (

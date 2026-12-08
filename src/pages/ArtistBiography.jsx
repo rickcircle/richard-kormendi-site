@@ -45,14 +45,14 @@ export default function ArtistBiography({ lang }) {
       <div className="epk-wrap epk-background-layout">
         <img className="epk-background-portrait" src={portrait} alt={lang === "hu" ? "Körmendi Richárd portréja" : "Portrait of Richard Körmendi"} loading="lazy" />
         <div className="epk-background-copy">
-        <h2 id="artist-bio-heading">{lang === "hu" ? "Szakmai háttér" : "Background"}</h2>
-        <p className="epk-background-intro">{lang === "hu"
-          ? "Körmendi Richárd 2024-ben szerzett klasszikus énekdiplomát a nagyváradi Partiumi Keresztény Egyetemen. Prózai és zenés szerepekben is játszott, a János vitéz címszerepében Erdélyben turnézott."
-          : "Richard Körmendi graduated in classical vocal performance from Partium Christian University in Oradea in 2024. He has performed in plays and musicals and toured Transylvania in the title role of János vitéz."}</p>
-        <div className="epk-digital-background">
-          <h3>{biography[lang][3].title}</h3>
-          <p>{biography[lang][3].text}</p>
-        </div>
+          <h2 id="artist-bio-heading">{lang === "hu" ? "Szakmai háttér" : "Background"}</h2>
+          <p className="epk-background-intro">{lang === "hu"
+            ? "Körmendi Richárd 2024-ben szerzett klasszikus énekdiplomát a nagyváradi Partiumi Keresztény Egyetemen. Prózai és zenés szerepekben is játszott, a János vitéz címszerepében Erdélyben turnézott."
+            : "Richard Körmendi graduated in classical vocal performance from Partium Christian University in Oradea in 2024. He has performed in plays and musicals and toured Transylvania in the title role of János vitéz."}</p>
+          <div className="epk-digital-background">
+            <h3>{biography[lang][3].title}</h3>
+            <p>{biography[lang][3].text}</p>
+          </div>
         </div>
         <details className="epk-more">
           <summary>{lang === "hu" ? "Részletes pálya és szerepek" : "Training, career and stage roles"}</summary>
