@@ -243,8 +243,8 @@ export default function Epk({ artistProfile = false }) {
 
         {artistProfile ? (
           <ArtistMusicHighlights hu={hu} playing={playing} onPlay={video => {
-            setPlaying(video.id);
-            track("click", { label: `epk_video: ${video.title}` });
+            setPlaying(video?.id ?? null);
+            if (video) track("click", { label: `epk_video: ${video.title}` });
           }} />
         ) : (
           <section id="videok" className="epk-section" aria-labelledby="epk-video-heading">
@@ -281,8 +281,8 @@ export default function Epk({ artistProfile = false }) {
             <div className="epk-wrap">
               <h2 id="epk-performance-heading">{hu ? "Milyen fellépésekre hívhatsz?" : "Live performances"}</h2>
               <p>{hu
-                ? "Saját dalok magyarul és angolul, magyar és külföldi örökzöldek, valamint nápolyi dalok. Kulturális rendezvényekre, zenés estekre és egyedi alkalmakra a dalválasztást és a műsor hosszát közösen egyeztetjük."
-                : "Original songs in Hungarian and English, evergreen favourites and Neapolitan songs. For cultural events, music evenings and private occasions, the repertoire and running time are arranged together."}</p>
+                ? "Kulturális rendezvényekre, zenés estekre és egyedi alkalmakra is hívhatsz. A dalokat és a műsor hosszát közösen egyeztetjük."
+                : "Available for cultural events, music evenings and private occasions. We can agree on the songs and running time together."}</p>
               <a className="epk-button" href="#kapcsolat">{hu ? "Beszéljünk a fellépésről" : "Discuss a booking"} →</a>
             </div>
           </section>
@@ -291,7 +291,7 @@ export default function Epk({ artistProfile = false }) {
         <section id={artistProfile ? "videoklipek" : undefined} className="epk-section" aria-labelledby="epk-more-videos-heading">
           <div className="epk-wrap">
             <h2 id="epk-more-videos-heading">{artistProfile ? (hu ? "Saját videóklipek" : "Original music videos") : (hu ? "Saját klipek és musical" : "Music videos and musical theatre")}</h2>
-            <div className="epk-grid epk-wide-videos">
+            <div className={`epk-grid epk-wide-videos${artistProfile ? " epk-compact-clips" : ""}`}>
               {(artistProfile ? musicVideos : additionalVideos).map(video => renderVideo(video, true))}
             </div>
           </div>
@@ -301,7 +301,7 @@ export default function Epk({ artistProfile = false }) {
           <div className="epk-wrap">
             <h2 id="epk-press-heading">{hu ? "Sajtó és visszajelzések" : "Press and feedback"}</h2>
             <div className="epk-grid epk-press">
-              {(artistProfile ? pressItems.slice(0, 3) : pressItems).map(item => (
+              {(artistProfile ? pressItems.slice(0, 2) : pressItems).map(item => (
                 <article className="epk-card epk-card-copy" key={item.outlet}>
                   <p className="epk-kicker">{item.type[lang]}</p>
                   <h3>{item.song}</h3>
@@ -318,11 +318,12 @@ export default function Epk({ artistProfile = false }) {
             </div>
             {artistProfile && (
               <details className="epk-more">
-                <summary>{hu ? "További visszajelzés" : "More feedback"}</summary>
-                {pressItems.slice(3).map(item => (
+                <summary>{hu ? "További cikkek és visszajelzések" : "More feedback"}</summary>
+                {pressItems.slice(2).map(item => (
                   <article key={item.outlet}>
                     <h3>{item.outlet} · {item.song}</h3>
                     <p>{hu ? item.quoteHu : item.quote}</p>
+                    {item.url && <a href={item.url} target="_blank" rel="noreferrer">{hu ? "Cikk megnyitása" : "Read the article"} ↗</a>}
                   </article>
                 ))}
               </details>
@@ -330,7 +331,7 @@ export default function Epk({ artistProfile = false }) {
             <div className="epk-listen">
               <h3>{hu ? "Saját dalok és közösségi oldalak" : "Original music and social links"}</h3>
               <div className={artistProfile ? "epk-platforms" : "epk-actions"}>
-                {streamingLinks.map(({ name, platform, Icon, url }) => (
+                {(artistProfile ? streamingLinks.filter(link => ["spotify", "youtube", "instagram"].includes(link.platform)) : streamingLinks).map(({ name, platform, Icon, url }) => (
                   <a key={name} className={artistProfile ? "epk-platform" : "epk-button"} data-platform={platform}
                     href={url} target="_blank" rel="noreferrer"
                     onClick={() => track("click", { label: `epk_stream: ${name}` })}>
@@ -344,6 +345,14 @@ export default function Epk({ artistProfile = false }) {
                   </a>
                 ))}
               </div>
+              {artistProfile && (
+                <div className="epk-platforms-secondary">
+                  {streamingLinks.filter(link => ["apple", "tidal"].includes(link.platform)).map(({ name, url }) => (
+                    <a key={name} href={url} target="_blank" rel="noreferrer"
+                      onClick={() => track("click", { label: `epk_stream: ${name}` })}>{name} ↗</a>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </section>
@@ -356,8 +365,8 @@ export default function Epk({ artistProfile = false }) {
             <h2 id="epk-photos-heading">{artistProfile
               ? (hu ? "Letölthető sajtófotók" : "Downloadable press photos")
               : (hu ? "Letölthető fotók" : "Press photos")}</h2>
-            <div className="epk-grid">
-              {photos.map(photo => (
+            <div className={artistProfile ? "epk-grid epk-press-photos" : "epk-grid"}>
+              {(artistProfile ? photos.slice(0, 2) : photos).map(photo => (
                 <a className="epk-card epk-photo" key={photo.name} href={photo.src} download={photo.name}
                   onClick={() => track("click", { label: `epk_photo_download: ${photo.name}` })}>
                   <img src={photo.src} alt="" loading="lazy" />

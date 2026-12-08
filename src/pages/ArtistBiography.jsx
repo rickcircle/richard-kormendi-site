@@ -42,10 +42,17 @@ export default function ArtistBiography({ lang }) {
     <section id="palyam" className="epk-section epk-section-tinted" aria-labelledby="artist-bio-heading">
       <div className="epk-wrap">
         <h2 id="artist-bio-heading">{lang === "hu" ? "Szakmai háttér" : "Background"}</h2>
-        <details className="epk-more" open>
+        <p className="epk-background-intro">{lang === "hu"
+          ? "Körmendi Richárd 2024-ben szerzett klasszikus énekdiplomát a nagyváradi Partiumi Keresztény Egyetemen. Prózai és zenés szerepekben is játszott, a János vitéz címszerepében Erdélyben turnézott."
+          : "Richard Körmendi graduated in classical vocal performance from Partium Christian University in Oradea in 2024. He has performed in plays and musicals and toured Transylvania in the title role of János vitéz."}</p>
+        <div className="epk-digital-background">
+          <h3>{biography[lang][3].title}</h3>
+          <p>{biography[lang][3].text}</p>
+        </div>
+        <details className="epk-more">
           <summary>{lang === "hu" ? "Részletes pálya és szerepek" : "Training, career and stage roles"}</summary>
           <div className="epk-editorial epk-biography">
-            {biography[lang].map(({ title, text }) => (
+            {biography[lang].slice(0, 3).map(({ title, text }) => (
               <div key={title}>
                 <h3>{title}</h3>
                 <p>{text}</p>

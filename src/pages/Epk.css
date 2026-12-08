@@ -417,7 +417,7 @@
 .epk-more > summary { width: fit-content; cursor: pointer; min-height: 44px; box-sizing: border-box; padding: 0.65rem 0.85rem; color: var(--epk-accent); border: 1px solid var(--epk-line); border-radius: 6px; font-weight: 600; }
 .epk-more > summary:focus-visible { outline: 2px solid var(--epk-accent); outline-offset: 4px; }
 .epk-more[open] > summary { margin-bottom: 1.2rem; }
-.epk-profile .epk-press { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.epk-profile .epk-press { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .epk-profile .epk-wide-videos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 760px) {
   .epk-profile .epk-press { grid-template-columns: 1fr; }
@@ -456,7 +456,7 @@
   font-size: clamp(1.25rem, 2.6vw, 1.65rem);
   font-weight: 650;
 }
-.epk-performance-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.epk-performance-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 .epk-performance-card { min-width: 0; }
 .epk-performance-card .epk-video-frame { width: 100%; aspect-ratio: 4 / 3; }
 .epk-performance-card .epk-video-frame img { object-position: center 35%; }
@@ -494,4 +494,27 @@
   .epk-music-nav { display: none; }
   .epk-performance-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .epk-performance-card { display: block; break-inside: avoid; }
+}
+
+/* Keep the booking page focused; full details remain available on demand. */
+.epk-profile .epk-compact-clips { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.epk-compact-clips .epk-video-featured { grid-column: auto; }
+.epk-profile .epk-compact-clips .epk-video-copy h3 { font-size: 1.15rem; }
+.epk-compact-clips .epk-video-frame { flex: none; min-height: 0; }
+.epk-profile .epk-platforms { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.epk-profile .epk-platform { min-height: 92px; }
+.epk-platforms-secondary { display: flex; flex-wrap: wrap; gap: 1.25rem; margin-top: 1rem; font-size: 0.88rem; }
+.epk-platforms-secondary a { min-height: 44px; display: inline-flex; align-items: center; }
+.epk-background-intro { max-width: 76ch; }
+.epk-digital-background { max-width: 76ch; margin-top: 1.25rem; }
+.epk .epk-digital-background h3 { font-size: 1.1rem; margin-bottom: 0.4rem; }
+.epk-profile .epk-press-photos { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 640px; }
+@media (max-width: 760px) {
+  .epk-profile .epk-compact-clips { grid-template-columns: 1fr; }
+  .epk-profile .epk-platform[data-platform="spotify"] { grid-column: auto; }
+  .epk-profile .epk-platform { min-height: 100px; padding: 0.75rem 0.6rem; font-size: 0.8rem; }
+  .epk-profile .epk-platform-arrow { top: 0.65rem; right: 0.45rem; width: 14px; }
+}
+@media print {
+  .epk-platforms-secondary { display: none; }
 }

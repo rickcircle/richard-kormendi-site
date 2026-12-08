@@ -15,11 +15,22 @@ export default function ArtistMusicHighlights({ hu, playing, onPlay }) {
           <section className="epk-music-group" id={group.id} key={group.id} aria-labelledby={`${group.id}-heading`}>
             <h3 id={`${group.id}-heading`}>{hu ? group.hu : group.en}</h3>
             <div className="epk-performance-grid">
-              {group.videos.map(video => (
+              {group.videos.slice(0, 3).map(video => (
                 <VideoCard key={video.id} video={video} hu={hu} compact titleTag="h4"
                   playing={playing === video.id} onPlay={() => onPlay(video)} />
               ))}
             </div>
+            <details className="epk-more" onToggle={event => {
+              if (!event.currentTarget.open && group.videos.slice(3).some(video => video.id === playing)) onPlay(null);
+            }}>
+              <summary>{hu ? "További részletek" : "More performances"} ({group.videos.length - 3})</summary>
+              <div className="epk-performance-grid">
+                {group.videos.slice(3).map(video => (
+                  <VideoCard key={video.id} video={video} hu={hu} compact titleTag="h4"
+                    playing={playing === video.id} onPlay={() => onPlay(video)} />
+                ))}
+              </div>
+            </details>
           </section>
         ))}
       </div>
