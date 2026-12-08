@@ -224,17 +224,19 @@ export default function Epk({ artistProfile = false }) {
             {artistProfile && (
               <>
                 <p>{hu ? "Saját dalok, örökzöldek és nápolyi dallamok." : "Original songs, evergreen favourites and Neapolitan melodies."}</p>
-                <a className="epk-button epk-button-primary" href="#kapcsolat">{hu ? "Fellépés egyeztetése" : "Booking enquiries"}</a>
               </>
             )}
             {artistProfile ? (
               <nav ref={menuRef} className="epk-actions" aria-label={hu ? "Az oldal tartalma" : "On this page"}>
                 <button className="epk-button epk-career-trigger" type="button" aria-haspopup="dialog" aria-controls="palyam" onClick={openBiography}>{hu ? "Szakmai életút" : "Professional background"} <span aria-hidden="true">→</span></button>
+                <div className="epk-hero-links">
                 <a className="epk-button" href="#videok">{hu ? "Videók" : "Videos"}</a>
                 <a className="epk-button" href="#videoklipek">{hu ? "Saját videóklipek" : "Original music videos"}</a>
                 <a className="epk-button" href="#sajto">{hu ? "Sajtó" : "Press"}</a>
                 <a className="epk-button" href="#fotok">{hu ? "Fotók" : "Photos"}</a>
                 <a className="epk-button" href="#kapcsolat">{hu ? "Kapcsolat" : "Contact"}</a>
+                </div>
+                <a className="epk-button epk-booking-trigger" href="#kapcsolat">{hu ? "Fellépés egyeztetése" : "Booking enquiries"} <span aria-hidden="true">→</span></a>
               </nav>
             ) : (
               <div className="epk-actions">
