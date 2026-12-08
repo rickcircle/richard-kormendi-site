@@ -4,6 +4,7 @@ import { useLang } from "../context/LanguageContext";
 import { musicVideos, musicalPerformance } from "../data/featuredMusic";
 import VideoCard from "../components/VideoCard";
 import ArtistMusicHighlights from "../components/ArtistMusicHighlights";
+import ProfileNavigation from "../components/ProfileNavigation";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import ArtistBiography from "./ArtistBiography";
@@ -171,15 +172,6 @@ export default function Epk({ artistProfile = false }) {
     track("click", { label: "epk_career_open" });
   }
 
-  useEffect(() => {
-    if (!artistProfile) return;
-    const openFromHash = () => {
-      if (window.location.hash === "#palyam" && !biographyRef.current?.open) biographyRef.current?.showModal();
-    };
-    openFromHash();
-    window.addEventListener("hashchange", openFromHash);
-    return () => window.removeEventListener("hashchange", openFromHash);
-  }, [artistProfile]);
 
   useEffect(() => {
     const previousTitle = document.title;
@@ -207,7 +199,7 @@ export default function Epk({ artistProfile = false }) {
 
   return (
     <div className={artistProfile ? "epk epk-profile" : "epk"} lang={lang}>
-      {artistProfile ? <ReadingProgress /> : <Navbar />}
+      {artistProfile ? <><ReadingProgress /><ProfileNavigation hu={hu} /></> : <Navbar />}
       <main id={artistProfile ? "eleje" : undefined} tabIndex={artistProfile ? -1 : undefined}>
         <section className="epk-hero" aria-labelledby="epk-name">
           {!artistProfile && <HeroPortrait hu={hu} />}
@@ -227,17 +219,13 @@ export default function Epk({ artistProfile = false }) {
               </>
             )}
             {artistProfile ? (
-              <nav ref={menuRef} className="epk-actions" aria-label={hu ? "Az oldal tartalma" : "On this page"}>
-                <button className="epk-button epk-career-trigger" type="button" aria-haspopup="dialog" aria-controls="palyam" onClick={openBiography}>{hu ? "Szakmai életút" : "Professional background"} <span aria-hidden="true">→</span></button>
-                <div className="epk-hero-links">
-                <a className="epk-button" href="#videok">{hu ? "Videók" : "Videos"}</a>
-                <a className="epk-button" href="#videoklipek">{hu ? "Saját videóklipek" : "Original music videos"}</a>
-                <a className="epk-button" href="#sajto">{hu ? "Sajtó" : "Press"}</a>
-                <a className="epk-button" href="#fotok">{hu ? "Fotók" : "Photos"}</a>
-                <a className="epk-button" href="#kapcsolat">{hu ? "Kapcsolat" : "Contact"}</a>
-                </div>
+              <div ref={menuRef} className="epk-actions epk-hero-actions">
+                <button className="epk-button epk-career-trigger" type="button" aria-label={hu ? "Szakmai életút" : "Professional background"} aria-haspopup="dialog" aria-controls="palyam" onClick={openBiography}>
+                  <span><strong>{hu ? "Szakmai életút" : "Professional background"}</strong><small>{hu ? "Ismerj meg közelebbről – kattints ide" : "Get to know me – open my biography"}</small></span>
+                  <span aria-hidden="true">→</span>
+                </button>
                 <a className="epk-button epk-booking-trigger" href="#kapcsolat">{hu ? "Fellépés egyeztetése" : "Booking enquiries"} <span aria-hidden="true">→</span></a>
-              </nav>
+              </div>
             ) : (
               <div className="epk-actions">
                 <a className="epk-button epk-button-primary" href={`mailto:${email}`}

@@ -622,3 +622,41 @@ html:has(.epk-career-dialog[open]), body:has(.epk-career-dialog[open]) { overflo
 @media (max-width: 360px) {
   .epk-profile .epk-hero-links > a { flex-basis: 40%; }
 }
+
+/* Persistent section navigation keeps the hero focused on the artist. */
+.epk-profile { --epk-accent: #f3dfa1; }
+.epk-topnav { position: sticky; top: 0; z-index: 110; min-width: 0; border-bottom: 1px solid #78613a; background: #100e0bf5; backdrop-filter: blur(14px); padding-top: 3px; }
+.epk-topnav-links { position: relative; display: flex; justify-content: space-between; gap: 0.4rem; max-width: 1180px; margin-inline: auto; padding: 0.6rem 1rem; box-sizing: border-box; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: #b99b5d #17120b; }
+.epk .epk-topnav a { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0.4rem 1rem; box-sizing: border-box; border: 1px solid transparent; border-radius: 8px; color: #e8dfcb; font-size: 0.98rem; font-weight: 650; white-space: nowrap; text-decoration: none; }
+.epk .epk-topnav a:hover { border-color: #8d7444; color: #fff0c1; }
+.epk .epk-topnav a[aria-current="location"] { background: linear-gradient(120deg, #fff1c8, #e8cd85); border-color: #fff0c0; color: #221a0a; }
+.epk-profile :is(.epk-section, .epk-music-group) { scroll-margin-top: 105px; }
+.epk-profile .epk-hero { --epk-accent: #f7e6b5; --epk-line: #8d7444; }
+.epk-profile-avatar { border-color: #f1dda5; box-shadow: 0 0 0 6px #f1dda512; }
+.epk-profile .epk-hero .epk-career-trigger { min-height: 82px; justify-content: space-between; text-align: left; padding: 1rem 1.25rem; background: linear-gradient(120deg, #fff1c8, #e8cd85); border: 1px solid #fff3d4; color: #221a0a; box-shadow: 0 7px 24px #d5ad4a18, inset 0 1px 0 #fff8df; }
+.epk-profile .epk-hero .epk-career-trigger:hover { background: #fff0c3; }
+.epk-career-trigger strong { display: block; font-size: 1.15rem; }
+.epk-career-trigger small { display: block; margin-top: 0.35rem; font-size: 0.8rem; font-weight: 550; letter-spacing: 0; }
+.epk-profile .epk-hero .epk-booking-trigger { background: linear-gradient(120deg, #fff1ca, #e8cf93); border-color: #fff3d7; }
+.epk-profile #palyam { --epk-accent: #f3dfa1; --epk-line: #7a643c; }
+.epk-career-header { border-color: #7a643c; }
+.epk .epk-career-subtitle { color: #f3dfa1; }
+.epk-studio-card > a { display: flex; flex-direction: column; height: 100%; color: inherit; text-decoration: none; }
+.epk-studio-card:hover { border-color: #f3dfa1; }
+.epk .epk-studio-art { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.75rem; background: radial-gradient(ellipse at 50% 20%, #8c693644, transparent 75%), #18130b; color: #f8e6ae; }
+.epk .epk-studio-art > span { position: static; inset: auto; display: block; width: auto; height: auto; margin: 0; border: 0; border-radius: 0; background: none; font-size: 2rem; font-weight: 750; }
+.epk .epk-studio-card .epk-video-link { color: #f8e6ae; border-color: #8d7444; background: #e8cd8512; justify-content: space-between; }
+@media (max-width: 760px) {
+  .epk-topnav-links { justify-content: flex-start; padding: 0.5rem 1rem; }
+  .epk .epk-topnav a { min-height: 46px; padding-inline: 0.9rem; font-size: 0.92rem; }
+}
+@media (max-width: 560px) {
+  .epk-studio-card { display: block; }
+  .epk-studio-card > a { display: grid; grid-template-columns: 108px minmax(0, 1fr); align-items: stretch; }
+  .epk .epk-studio-art > span { font-size: 1.15rem; }
+  .epk-studio-art > svg { width: 36px; }
+}
+@media print {
+  .epk-topnav { display: none; }
+  .epk .epk-studio-art { display: none; }
+}

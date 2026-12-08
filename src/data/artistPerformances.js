@@ -36,6 +36,8 @@ export const performanceGroups = [
   },
   {
     id: "sajat-dalok",
+    visibleCount: 5,
+    streamingCard: true,
     hu: "Saját dalok",
     en: "Original songs",
     videos: [
