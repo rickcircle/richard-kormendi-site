@@ -12,11 +12,13 @@ export const performanceGroups = [
     id: "orokzoldek",
     hu: "Örökzöldek és popslágerek",
     en: "Evergreens and pop favourites",
+    visibleCount: 5,
     videos: [
-      { id: "t2cxm6nhKaE", title: "Hero", hu: "Enrique Iglesias · Akusztikus részlet", en: "Enrique Iglesias · Acoustic excerpt" },
-      { id: "grixDWxlOGs", title: "Sweet Child o’ Mine", hu: "Guns N’ Roses · Akusztikus részlet", en: "Guns N’ Roses · Acoustic excerpt" },
-      { id: "X5nPlih2zTU", title: "Yesterday", hu: "The Beatles · Feldolgozás", en: "The Beatles · Cover" },
       { id: "XtYOz-wmOIk", title: "Stand By Me", hu: "Ben E. King · Akusztikus részlet", en: "Ben E. King · Acoustic excerpt" },
+      { id: "t2cxm6nhKaE", title: "Hero", hu: "Enrique Iglesias · Akusztikus részlet", en: "Enrique Iglesias · Acoustic excerpt" },
+      { id: "I1tJo5GW1Qs", title: "Delilah", hu: "Tom Jones · Feldolgozás", en: "Tom Jones · Cover" },
+      { id: "X5nPlih2zTU", title: "Yesterday", hu: "The Beatles · Feldolgozás", en: "The Beatles · Cover" },
+      { id: "grixDWxlOGs", title: "Sweet Child o’ Mine", hu: "Guns N’ Roses · Akusztikus részlet", en: "Guns N’ Roses · Acoustic excerpt" },
     ],
   },
   {
