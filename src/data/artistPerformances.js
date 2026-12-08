@@ -24,6 +24,7 @@ export const performanceGroups = [
   },
   {
     id: "klasszikusok",
+    visibleCount: 6,
     hu: "Klasszikus dallamok",
     en: "Classical and theatre favourites",
     videos: [
@@ -32,6 +33,7 @@ export const performanceGroups = [
       localPerformance("vagyom-egy", "Vágyom egy nő után"),
       localPerformance("janos-vitez", "János vitéz – részlet"),
       localPerformance("hej-cigany", "Hej, cigány!"),
+      { id: "NnXtoJGFHDM", title: "Oly távol vagy tőlem", hu: "István, a király · Részlet", en: "István, a király · Excerpt" },
     ],
   },
   {
