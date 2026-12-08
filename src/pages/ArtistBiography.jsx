@@ -1,4 +1,5 @@
-import portrait from "../assets/images/portrait-riverside-mobile.jpg";
+import portrait from "../assets/images/biography-leather.jpg";
+import { X } from "lucide-react";
 
 const biography = {
   hu: [
@@ -39,33 +40,36 @@ const biography = {
   ],
 };
 
-export default function ArtistBiography({ lang }) {
+export default function ArtistBiography({ lang, dialogRef }) {
+  const hu = lang === "hu";
   return (
-    <section id="palyam" className="epk-section epk-section-tinted" aria-labelledby="artist-bio-heading">
-      <div className="epk-wrap epk-background-layout">
-        <img className="epk-background-portrait" src={portrait} alt={lang === "hu" ? "Körmendi Richárd portréja" : "Portrait of Richard Körmendi"} loading="lazy" />
-        <div className="epk-background-copy">
-          <h2 id="artist-bio-heading">{lang === "hu" ? "Szakmai háttér" : "Background"}</h2>
-          <p className="epk-background-intro">{lang === "hu"
-            ? "Körmendi Richárd 2024-ben szerzett klasszikus énekdiplomát a nagyváradi Partiumi Keresztény Egyetemen. Prózai és zenés szerepekben is játszott, a János vitéz címszerepében Erdélyben turnézott."
-            : "Richard Körmendi graduated in classical vocal performance from Partium Christian University in Oradea in 2024. He has performed in plays and musicals and toured Transylvania in the title role of János vitéz."}</p>
-          <div className="epk-digital-background">
-            <h3>{biography[lang][3].title}</h3>
-            <p>{biography[lang][3].text}</p>
-          </div>
+    <dialog id="palyam" className="epk-career-dialog" ref={dialogRef} aria-labelledby="artist-bio-heading"
+      onClick={event => {
+        if (event.target !== event.currentTarget) return;
+        const bounds = event.currentTarget.getBoundingClientRect();
+        if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) event.currentTarget.close();
+      }}>
+      <header className="epk-career-header">
+        <h2 id="artist-bio-heading">{hu ? "Szakmai életút" : "Professional background"}</h2>
+        <form method="dialog">
+          <button type="submit" autoFocus aria-label={hu ? "Szakmai életút bezárása" : "Close professional background"}>
+            <X size={22} aria-hidden="true" /><span>{hu ? "Bezárás" : "Close"}</span>
+          </button>
+        </form>
+      </header>
+      <div className="epk-career-body" tabIndex={0} aria-label={hu ? "A szakmai életút tartalma" : "Professional background content"}>
+        <img className="epk-career-portrait" src={portrait} alt={hu ? "Körmendi Richárd portréja" : "Portrait of Richard Körmendi"} loading="lazy" />
+        <div className="epk-career-copy">
+          <p className="epk-career-name">{hu ? "Körmendi Richárd" : "Richard Körmendi"}</p>
+          <p className="epk-career-subtitle">{hu ? "Klasszikus énekművész · Énekes-gitáros · Dalszerző" : "Classical singer · Singer-guitarist · Songwriter"}</p>
+          {biography[lang].map(({ title, text }) => (
+            <section className="epk-career-chapter" key={title}>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </section>
+          ))}
         </div>
-        <details className="epk-more">
-          <summary>{lang === "hu" ? "Részletes pálya és szerepek" : "Training, career and stage roles"}</summary>
-          <div className="epk-editorial epk-biography">
-            {biography[lang].slice(0, 3).map(({ title, text }) => (
-              <div key={title}>
-                <h3>{title}</h3>
-                <p>{text}</p>
-              </div>
-            ))}
-          </div>
-        </details>
       </div>
-    </section>
+    </dialog>
   );
 }

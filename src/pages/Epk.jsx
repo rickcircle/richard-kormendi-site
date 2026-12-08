@@ -9,6 +9,7 @@ import Footer from "../components/Footer";
 import ArtistBiography from "./ArtistBiography";
 import ArtistStagePhotos from "./ArtistStagePhotos";
 import { track } from "../utils/track";
+import profileCircle from "../assets/images/profile-circle.jpg";
 import portraitWide from "../assets/images/portrait-riverside-wide.jpg";
 import portraitMobile from "../assets/images/portrait-riverside-mobile.jpg";
 import photoPortrait from "../assets/images/photo-img7255.jpg";
@@ -162,6 +163,23 @@ export default function Epk({ artistProfile = false }) {
   const hu = lang === "hu";
   const [playing, setPlaying] = useState(null);
   const menuRef = useRef(null);
+  const biographyRef = useRef(null);
+
+  function openBiography() {
+    setPlaying(null);
+    biographyRef.current?.showModal();
+    track("click", { label: "epk_career_open" });
+  }
+
+  useEffect(() => {
+    if (!artistProfile) return;
+    const openFromHash = () => {
+      if (window.location.hash === "#palyam" && !biographyRef.current?.open) biographyRef.current?.showModal();
+    };
+    openFromHash();
+    window.addEventListener("hashchange", openFromHash);
+    return () => window.removeEventListener("hashchange", openFromHash);
+  }, [artistProfile]);
 
   useEffect(() => {
     const previousTitle = document.title;
@@ -194,7 +212,12 @@ export default function Epk({ artistProfile = false }) {
         <section className="epk-hero" aria-labelledby="epk-name">
           {!artistProfile && <HeroPortrait hu={hu} />}
           <div className="epk-hero-copy">
-            <h1 id="epk-name">{hu ? "Körmendi Richárd" : "Richard Körmendi"}</h1>
+            {artistProfile ? (
+              <div className="epk-profile-identity">
+                <img className="epk-profile-avatar" src={profileCircle} alt={hu ? "Körmendi Richárd portréja" : "Portrait of Richard Körmendi"} fetchPriority="high" />
+                <h1 id="epk-name">{hu ? "Körmendi Richárd" : "Richard Körmendi"}</h1>
+              </div>
+            ) : <h1 id="epk-name">{hu ? "Körmendi Richárd" : "Richard Körmendi"}</h1>}
             <p className="epk-lead">{artistProfile
               ? (hu ? "Klasszikus énekművész és dalszerző" : "Classical singer and songwriter")
               : (hu ? "Klasszikus tenor a rock világában." : "A classical tenor in the world of rock.")}</p>
@@ -206,7 +229,7 @@ export default function Epk({ artistProfile = false }) {
             )}
             {artistProfile ? (
               <nav ref={menuRef} className="epk-actions" aria-label={hu ? "Az oldal tartalma" : "On this page"}>
-                <a className="epk-button epk-button-primary" href="#palyam">{hu ? "Pályám" : "Biography"}</a>
+                <button className="epk-button epk-career-trigger" type="button" aria-haspopup="dialog" aria-controls="palyam" onClick={openBiography}>{hu ? "Szakmai életút" : "Professional background"} <span aria-hidden="true">→</span></button>
                 <a className="epk-button" href="#videok">{hu ? "Videók" : "Videos"}</a>
                 <a className="epk-button" href="#videoklipek">{hu ? "Saját videóklipek" : "Original music videos"}</a>
                 <a className="epk-button" href="#sajto">{hu ? "Sajtó" : "Press"}</a>
@@ -344,7 +367,7 @@ export default function Epk({ artistProfile = false }) {
           </div>
         </section>
 
-        {artistProfile && <ArtistBiography lang={lang} />}
+        {artistProfile && <ArtistBiography lang={lang} dialogRef={biographyRef} />}
         {artistProfile && <ArtistStagePhotos lang={lang} />}
 
         <section className={artistProfile ? "epk-section epk-press-photo-section" : "epk-section epk-section-tinted"} aria-labelledby="epk-photos-heading">

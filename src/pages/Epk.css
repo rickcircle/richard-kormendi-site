@@ -567,3 +567,44 @@
 @media (max-width: 360px) {
   .epk-profile .epk-hero .epk-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.epk-profile-identity { display: flex; align-items: center; gap: 1.25rem; margin-bottom: 1.2rem; }
+.epk-profile-avatar { flex: none; width: 120px; height: 120px; border-radius: 50%; object-fit: cover; object-position: center 45%; border: 3px solid #f3aaa380; box-shadow: 0 0 0 6px #f3aaa30b; }
+.epk-profile-identity h1 { min-width: 0; }
+.epk-profile .epk-hero .epk-career-trigger { justify-content: center; text-align: center; gap: 0.4rem; border: 1px solid #aed2bd; background: linear-gradient(135deg, #274e3c, #172f25); color: #e4f8ed; font-weight: 750; box-shadow: 0 4px 18px #0004; }
+.epk-profile .epk-hero .epk-career-trigger:hover { background: #315d49; }
+html:has(.epk-career-dialog[open]), body:has(.epk-career-dialog[open]) { overflow: hidden; }
+.epk-career-dialog { width: min(94vw, 1020px); max-width: none; max-height: 90dvh; padding: 0; margin: auto; border: 1px solid #597765; border-radius: 18px; color: var(--epk-ink); background: #101b17; overflow: hidden; box-sizing: border-box; }
+.epk-career-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.epk-career-dialog::backdrop { background: #070a09d9; backdrop-filter: blur(7px); }
+.epk-career-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.1rem 1.5rem; border-bottom: 1px solid #334c3f; background: #14251d; }
+.epk .epk-career-header h2 { font-size: clamp(1.35rem, 3vw, 1.9rem); margin: 0; }
+.epk-career-header form { margin: 0; }
+.epk-career-header button { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-width: 44px; min-height: 44px; padding: 0.45rem 0.7rem; border: 1px solid #719981; border-radius: 8px; background: #223b2e; color: #e4f8ed; font: inherit; cursor: pointer; }
+.epk-career-header button:hover { background: #315d49; }
+.epk-career-body { display: grid; grid-template-columns: minmax(180px, 250px) minmax(0, 1fr); align-items: start; gap: 2rem; overflow-y: auto; overscroll-behavior: contain; padding: 1.75rem; min-height: 0; }
+.epk-career-portrait { position: sticky; top: 0; display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: center 55%; border: 1px solid #597765; border-radius: 12px; }
+.epk-career-copy { min-width: 0; }
+.epk .epk-career-name { font-size: 1.5rem; font-weight: 700; color: #f5f1ea; margin: 0 0 0.4rem; }
+.epk .epk-career-subtitle { margin: 0 0 1.5rem; color: #aed2bd; font-size: 0.9rem; }
+.epk .epk-career-chapter { padding: 1.25rem 0 !important; border-top: 1px solid #334c3f; }
+.epk-career-chapter h3 { margin-bottom: 0.6rem; font-size: 1.05rem; }
+.epk-career-chapter p { margin: 0; font-size: 0.95rem; }
+@media (max-width: 760px) {
+  .epk-profile-avatar { width: 88px; height: 88px; }
+  .epk-profile-identity { gap: 1rem; }
+  .epk-profile .epk-profile-identity h1 { font-size: clamp(1.8rem, 7.6vw, 2.4rem); margin: 0; }
+  .epk-career-dialog { width: 100%; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; }
+  .epk-career-header { padding: 0.8rem 1rem; padding-top: max(0.8rem, env(safe-area-inset-top)); }
+  .epk-career-header button span { display: none; }
+  .epk-career-body { grid-template-columns: 1fr; gap: 1.25rem; padding: 1.25rem 1rem max(1.25rem, env(safe-area-inset-bottom)); }
+  .epk-career-portrait { position: static; width: min(100%, 220px); justify-self: center; }
+}
+@media print {
+  .epk-profile-avatar { width: 70px; height: 70px; }
+  .epk-career-dialog[open] { position: static; display: block; width: auto; max-height: none; height: auto; overflow: visible; }
+  .epk-career-body { display: block; overflow: visible; }
+  .epk-career-portrait { position: static; width: 120px; }
+  .epk .epk-career-header { display: block !important; }
+  .epk-career-header form { display: none; }
+}
