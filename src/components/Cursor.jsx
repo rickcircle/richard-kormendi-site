@@ -47,10 +47,18 @@ export default function Cursor() {
 
   return (
     <>
-      <style>{`html, * { cursor: none !important; }`}</style>
+      <style>{`
+        html, * { cursor: none !important; }
+        /* Native modal dialogs live above every custom cursor layer. */
+        html:has(dialog:modal), html:has(dialog:modal) * { cursor: auto !important; }
+        dialog:modal::backdrop { cursor: auto !important; }
+        dialog:modal :is(a, button, [role="button"], summary) { cursor: pointer !important; }
+        html:has(dialog:modal) .site-custom-cursor { visibility: hidden; }
+      `}</style>
 
       {/* Kis pont — exact tracking */}
       <motion.div
+        className="site-custom-cursor"
         style={{
           position: "fixed",
           top: 0, left: 0,
@@ -69,6 +77,7 @@ export default function Cursor() {
 
       {/* Követő gyűrű — spring delay, link hover-re megnő */}
       <motion.div
+        className="site-custom-cursor"
         animate={{
           width: hovered ? 54 : 34,
           height: hovered ? 54 : 34,
