@@ -223,7 +223,7 @@ export default function Epk({ artistProfile = false }) {
             {artistProfile ? (
               <div ref={menuRef} className="epk-actions epk-hero-actions">
                 <button className="epk-button epk-career-trigger" type="button" aria-label={hu ? "Szakmai életút" : "Professional background"} aria-haspopup="dialog" aria-controls="palyam" onClick={openBiography}>
-                  <span><strong>{hu ? "Szakmai életút" : "Professional background"}</strong><small>{hu ? "Ismerj meg közelebbről – kattints ide" : "Get to know me – open my biography"}</small></span>
+                  <span><strong>{hu ? "Szakmai életút" : "Professional background"}</strong></span>
                   <span aria-hidden="true">→</span>
                 </button>
                 <a className="epk-button epk-booking-trigger" href="#kapcsolat">{hu ? "Fellépés egyeztetése" : "Booking enquiries"} <span aria-hidden="true">→</span></a>
