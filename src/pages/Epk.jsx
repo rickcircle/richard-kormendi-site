@@ -3,6 +3,7 @@ import { ArrowUpRight, AudioLines, Camera, Gem, Music2, Play, X } from "lucide-r
 import { useLang } from "../context/LanguageContext";
 import { musicVideos, musicalPerformance } from "../data/featuredMusic";
 import VideoCard from "../components/VideoCard";
+import ArtistMusicHighlights from "../components/ArtistMusicHighlights";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import ArtistBiography from "./ArtistBiography";
@@ -73,35 +74,6 @@ const videos = [
   { id: "t2cxm6nhKaE", title: "Hero", youtubeOnly: true, hu: "Enrique Iglesias · Akusztikus részlet", en: "Enrique Iglesias · Acoustic excerpt" },
   { id: "grixDWxlOGs", title: "Sweet Child o’ Mine", youtubeOnly: true, hu: "Guns N’ Roses · Akusztikus részlet, mélyebb fekvésben", en: "Guns N’ Roses · Acoustic excerpt in a lower register" },
   { id: "N1f6MujK9gc", title: "Like an Ember", hu: "Saját dal · Zongorás részlet", en: "Original song · Piano excerpt" },
-];
-
-const [sisteronVideo, heroVideo, sweetChildVideo, likeAnEmberVideo] = videos;
-
-const artistVideos = [
-  heroVideo,
-  {
-    id: "OsEl7PvRveE",
-    title: "Parla più piano",
-    hu: "A Keresztapa főcímdala",
-    en: "Title song from The Godfather",
-  },
-  likeAnEmberVideo,
-  sweetChildVideo,
-  {
-    id: "I1tJo5GW1Qs",
-    url: "https://www.youtube.com/watch?v=I1tJo5GW1Qs",
-    title: "Delilah",
-    youtubeOnly: true,
-    hu: "Tom Jones · Feldolgozás",
-    en: "Tom Jones cover",
-  },
-  {
-    ...sisteronVideo,
-    title: "Non ti scordar di me (École de musique de Sisteron)",
-    hu: "Franciaországi fellépés (Sisteron)",
-    en: "Live performance in France (Sisteron)",
-    credit: { hu: "Zongora: Maestro Antoine Rossfelder", en: "Piano: Maestro Antoine Rossfelder" },
-  },
 ];
 
 const additionalVideos = [...musicVideos, musicalPerformance];
@@ -269,23 +241,19 @@ export default function Epk({ artistProfile = false }) {
           </div>
         </section>
 
-        <section id="videok" className="epk-section" aria-labelledby="epk-video-heading">
-          <div className="epk-wrap">
-            <h2 id="epk-video-heading">{artistProfile ? (hu ? "Zenei ízelítő" : "Music highlights") : (hu ? "Videórészletek" : "Performance clips")}</h2>
-            <div className={artistProfile ? "epk-grid epk-profile-videos" : "epk-grid"}>
-              {(artistProfile ? artistVideos.slice(0, 3) : videos).map(video => renderVideo(video))}
+        {artistProfile ? (
+          <ArtistMusicHighlights hu={hu} playing={playing} onPlay={video => {
+            setPlaying(video.id);
+            track("click", { label: `epk_video: ${video.title}` });
+          }} />
+        ) : (
+          <section id="videok" className="epk-section" aria-labelledby="epk-video-heading">
+            <div className="epk-wrap">
+              <h2 id="epk-video-heading">{hu ? "Videórészletek" : "Performance clips"}</h2>
+              <div className="epk-grid">{videos.map(video => renderVideo(video))}</div>
             </div>
-            {artistProfile && (
-              <details className="epk-more" onToggle={event => { if (!event.currentTarget.open) setPlaying(null); }}>
-                <summary>{hu ? "További felvételek" : "More performances"}</summary>
-                <div className="epk-grid epk-profile-videos">
-                  {artistVideos.slice(3).map(video => renderVideo(video))}
-                  {renderVideo(musicalPerformance, true)}
-                </div>
-              </details>
-            )}
-          </div>
-        </section>
+          </section>
+        )}
 
         {!artistProfile && (
           <section className="epk-section epk-section-tinted" aria-labelledby="epk-about-heading">

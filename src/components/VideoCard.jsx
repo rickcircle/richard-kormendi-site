@@ -1,17 +1,19 @@
 import { Play } from "lucide-react";
 
-export default function VideoCard({ video, hu, playing, onPlay }) {
-  const { id, title, credit } = video;
+export default function VideoCard({ video, hu, playing, onPlay, compact = false, titleTag: Title = "h3" }) {
+  const { id, title, credit, src, poster } = video;
   const thumbnail = (
     <>
-      <img src={`https://i.ytimg.com/vi/${id}/${video.featured ? "maxresdefault" : "hqdefault"}.jpg`} alt="" loading="lazy" />
+      <img src={poster ?? `https://i.ytimg.com/vi/${id}/${video.featured ? "maxresdefault" : "hqdefault"}.jpg`} alt="" loading="lazy" />
       <span aria-hidden="true">▶</span>
     </>
   );
   return (
-    <article className={`epk-card epk-video${video.featured ? " epk-video-featured" : ""}`}>
+    <article className={`epk-card epk-video${video.featured ? " epk-video-featured" : ""}${compact ? " epk-performance-card" : ""}${playing ? " is-playing" : ""}`}>
       <div className="epk-video-frame">
-        {playing ? (
+        {playing && src ? (
+          <video src={src} poster={poster} controls autoPlay playsInline aria-label={title} />
+        ) : playing ? (
           <iframe
             src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1`}
             title={title}
@@ -25,7 +27,7 @@ export default function VideoCard({ video, hu, playing, onPlay }) {
         )}
       </div>
       <div className="epk-card-copy epk-video-copy">
-        <h3>{title}</h3>
+        <Title>{title}</Title>
         <div className="epk-video-details">
           <p>{hu ? video.hu : video.en}</p>
           {credit && <p className="epk-video-credit">{hu ? credit.hu : credit.en}</p>}
