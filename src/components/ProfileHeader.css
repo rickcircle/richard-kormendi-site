@@ -73,21 +73,26 @@
 }
 .epk-profile #eleje { scroll-margin-top: 105px; }
 
-/* Spotify stays separate from the page navigation, including on mobile. */
-.epk-topnav-inner { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 1rem; max-width: 1180px; margin-inline: auto; padding-inline: 1rem; }
+/* Compact music and social links, separated from the page navigation. */
+.epk-topnav-inner { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1rem; max-width: 1180px; margin-inline: auto; padding-inline: 1rem; }
 .epk-topnav-inner .epk-topnav-links { width: 100%; max-width: none; padding-inline: 0; }
-.epk .epk-topnav .epk-nav-spotify { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; min-height: 44px; padding: 6px; border: 1px solid #1ed76030; border-radius: 50%; background: #1ed7600a; }
-.epk-nav-spotify svg { width: 30px; height: 30px; flex: none; }
-.epk .epk-topnav .epk-nav-spotify::after { display: none; }
-.epk .epk-topnav .epk-nav-spotify:is(:hover, :focus-visible) { background: #1ed7601c; border-color: #1ed76099; transform: none; }
+.epk-nav-socials { display: flex; align-items: center; gap: 0.15rem; padding-right: 0.8rem; border-right: 1px solid #ffffff20; }
+.epk .epk-topnav .epk-nav-social { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 44px; min-height: 44px; padding: 8px; border: 1px solid transparent; border-radius: 10px; background: transparent; transform: none; color: #eee5de; }
+.epk-nav-social svg { width: 23px; height: 23px; flex: none; }
+.epk .epk-topnav .epk-nav-apple { color: #ffabb7; }
+.epk .epk-topnav .epk-nav-youtube { color: #ff8e8e; }
+.epk .epk-topnav .epk-nav-social::after { display: none; }
+.epk .epk-topnav .epk-nav-social:is(:hover, :focus-visible) { background: #ffffff10; border-color: #ffffff30; transform: none; }
 @media (max-width: 900px) {
-  .epk-topnav-inner { gap: 0.75rem; }
-  .epk-topnav-inner .epk-mobile-nav-bar { padding-inline: 0; }
+  .epk-topnav-inner { gap: 0.5rem; }
+  .epk-nav-socials { border-right: 0; padding-right: 0; gap: 0.1rem; }
+  .epk-topnav-inner .epk-mobile-nav-bar { padding-inline: 0; justify-content: flex-end; gap: 0; }
   .epk-topnav-inner .epk-topnav-links { padding: 0.75rem; }
-  .epk-mobile-current { gap: 0.4rem; }
+  .epk-mobile-current { display: none; }
+  .epk-menu-toggle { font-size: 0.8rem; gap: 0.5rem; }
 }
-@media (max-width: 400px) {
-  .epk-mobile-current small { display: none; }
-  .epk-mobile-current strong { font-size: 0.82rem; }
-  .epk-mobile-nav-bar { gap: 0.5rem; }
+@media (max-width: 360px) {
+  .epk .epk-topnav .epk-nav-social { width: 34px; padding: 5px; }
+  .epk-nav-socials { gap: 0; }
+  .epk-menu-toggle { font-size: 0.73rem; padding-inline: 0.5rem; }
 }
