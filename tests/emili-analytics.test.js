@@ -97,3 +97,16 @@ test("empty windows send nothing and advance the checkpoint; next visitor trigge
     assert.equal(res.body.ok, true); assert.equal(sent, 1);
   } finally { for (const key of names) { if (previous[key] === undefined) delete process.env[key]; else process.env[key] = previous[key]; } }
 });
+
+test("manual report trigger is disabled by default and rejects unauthorized requests", async () => {
+  const { default: handler } = await import("../api/emili-report.js");
+  const previous = process.env.EMILI_REPORT_TRIGGER_SECRET;
+  const response = () => ({ status(code) { this.code = code; return this; }, end() { return this; } });
+  try {
+    delete process.env.EMILI_REPORT_TRIGGER_SECRET;
+    let res = response(); await handler({ method: "POST", headers: {} }, res); assert.equal(res.code, 404);
+    process.env.EMILI_REPORT_TRIGGER_SECRET = "test-send-only";
+    res = response(); await handler({ method: "POST", headers: {} }, res); assert.equal(res.code, 401);
+    res = response(); await handler({ method: "GET", headers: {} }, res); assert.equal(res.code, 405);
+  } finally { if (previous === undefined) delete process.env.EMILI_REPORT_TRIGGER_SECRET; else process.env.EMILI_REPORT_TRIGGER_SECRET = previous; }
+});
