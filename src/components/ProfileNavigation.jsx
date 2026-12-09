@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
+import { spotifyArtist } from "../data/featuredMusic";
 
 const sections = [
   { id: "eleje", hu: "Bemutatkozás", en: "Introduction" },
@@ -66,6 +67,10 @@ export default function ProfileNavigation({ hu }) {
 
   return (
     <nav ref={nav} className={`epk-topnav${expanded ? " is-open" : ""}`} aria-label={hu ? "Az oldal tartalma" : "On this page"}>
+      <div className="epk-topnav-inner">
+      <a className="epk-nav-spotify" href={spotifyArtist} target="_blank" rel="noreferrer" aria-label={hu ? "Saját dalaim a Spotify-on" : "My original songs on Spotify"} title={hu ? "Saját dalaim a Spotify-on" : "My original songs on Spotify"}>
+        <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#1ed760" /><g fill="none" stroke="#102016" strokeLinecap="round"><path d="M7 12c6-2 12-1.6 18 1.5" strokeWidth="2.5" /><path d="M8 17c5-1.6 10-1.2 15 1.2" strokeWidth="2.1" /><path d="M9 22c4-1.1 8-0.8 12 1" strokeWidth="1.8" /></g></svg>
+      </a>
       <div className="epk-mobile-nav-bar">
         <span className="epk-mobile-current"><small>{String(sections.indexOf(current) + 1).padStart(2, "0")} / 07</small><strong>{hu ? current.hu : current.en}</strong></span>
         <button ref={toggle} type="button" className="epk-menu-toggle" aria-expanded={expanded} aria-controls="epk-section-links"
@@ -81,6 +86,7 @@ export default function ProfileNavigation({ hu }) {
             <span className="epk-nav-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><span>{hu ? section.hu : section.en}</span>
           </a>
         ))}
+      </div>
       </div>
     </nav>
   );
