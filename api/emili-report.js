@@ -1,5 +1,5 @@
 /* global process */
-import digest from "../lib/emili/digest.js";
+import digest, { replaceRejectedTestSender } from "../lib/emili/digest.js";
 
 // Optional send-only credential for an owner-requested report. The regular
 // scheduler continues to use CRON_SECRET. No request can change the recipient.
@@ -18,5 +18,6 @@ export default async function handler(req, res) {
       ? { domains: (data.data || []).map(({ id, name, status, region }) => ({ id, name, status, region })) }
       : { error: data.name, message: data.message });
   }
+  if (req.body?.action === "retry-configured-sender") await replaceRejectedTestSender();
   return digest({ method: "GET", headers: { authorization: `Bearer ${process.env.CRON_SECRET}` } }, res);
 }
