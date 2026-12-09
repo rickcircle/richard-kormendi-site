@@ -1,70 +1,85 @@
-// Vercel serverless — egy látogatói esemény (pageview / section_view / click) mentése Redisbe
-// Env var: REDIS_URL — a Vercel "Storage" fülön létrehozott Redis Cloud adatbázis
-// automatikusan beállítja, nem kell kézzel megadni.
-//
-// Ország/város: a Vercel edge hálózata automatikusan hozzáadja ezeket a fejléceket
-// (x-vercel-ip-country / -city), nem kell hozzá külön szolgáltatás vagy nyers IP-t tárolni.
-
+/* global process */
 import { createClient } from "redis";
 
+const RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 const KNOWN_SOURCES = [
-  { match: /google\./,        label: "Google keresés" },
-  { match: /bing\./,          label: "Bing keresés" },
-  { match: /duckduckgo\./,    label: "DuckDuckGo keresés" },
-  { match: /instagram\./,     label: "Instagram" },
-  { match: /facebook\.|fb\./, label: "Facebook" },
-  { match: /youtu\.?be/,      label: "YouTube" },
-  { match: /spotify\./,       label: "Spotify" },
-  { match: /music\.apple\./,  label: "Apple Music" },
-  { match: /tidal\./,         label: "Tidal" },
-  { match: /tiktok\./,        label: "TikTok" },
-  { match: /twitter\.|x\.com/, label: "X (Twitter)" },
-  { match: /linkedin\./,      label: "LinkedIn" },
+  { match: /(^|\.)google\.[a-z.]+$/, label: "Google keresés" },
+  { match: /(^|\.)bing\.com$/, label: "Bing keresés" },
+  { match: /(^|\.)duckduckgo\.com$/, label: "DuckDuckGo keresés" },
+  { match: /(^|\.)instagram\.com$/, label: "Instagram" },
+  { match: /(^|\.)(facebook\.com|fb\.com|fb\.me)$/, label: "Facebook" },
+  { match: /(^|\.)(youtube\.com|youtu\.be)$/, label: "YouTube" },
+  { match: /(^|\.)spotify\.com$/, label: "Spotify" },
+  { match: /(^|\.)music\.apple\.com$/, label: "Apple Music" },
+  { match: /(^|\.)tidal\.com$/, label: "Tidal" },
+  { match: /(^|\.)tiktok\.com$/, label: "TikTok" },
+  { match: /(^|\.)(twitter\.com|x\.com)$/, label: "X (Twitter)" },
+  { match: /(^|\.)linkedin\.com$/, label: "LinkedIn" },
 ];
 
 function classifyReferrer(referrer) {
-  if (!referrer) return "Közvetlen / ismeretlen";
   try {
     const host = new URL(referrer).hostname;
-    const found = KNOWN_SOURCES.find(s => s.match.test(host));
-    return found ? found.label : host;
+    if (["richardkormendi.com", "www.richardkormendi.com"].includes(host)) return "Belső oldal";
+    return KNOWN_SOURCES.find(source => source.match.test(host))?.label || host;
   } catch {
     return "Közvetlen / ismeretlen";
   }
 }
 
-function todayStr() {
-  return new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Budapest" }); // YYYY-MM-DD
-}
-
-// Egyetlen folyamatos lista (nem naponta külön kulcs) — így a digest pontosan az
-// előző email óta eltelt időszakot tudja kiszűrni, dátumhatártól függetlenül.
-const EVENTS_KEY = "rk:events";
-
 let clientPromise;
 function getRedis() {
   if (!clientPromise) {
     const client = createClient({ url: process.env.REDIS_URL });
-    client.on("error", err => console.error("Redis kliens hiba:", err.message));
-    clientPromise = client.connect().then(() => client);
+    client.on("error", err => console.error("Analytics Redis:", err.message));
+    clientPromise = client.connect().then(() => client).catch(error => {
+      clientPromise = null;
+      client.destroy();
+      throw error;
+    });
   }
   return clientPromise;
 }
 
-// Visszatérő látogató: az első alkalommal rögzítjük a visitorId-t egy tartós Redis hash-ben.
-// Ha már szerepel benne (akár ma korábban, akár egy előző napon), visszatérőnek számít.
-async function checkReturning(client, visitorId) {
-  if (!visitorId) return false;
-  const key = "rk:visitors:first_seen";
-  const existing = await client.hGet(key, visitorId);
-  if (existing) return true;
-  await client.hSet(key, visitorId, todayStr());
-  return false;
+// Server time, visitor registration, visit classification and counters are atomic.
+// Existing visitor history and lifetime counters retain their original Redis keys.
+const SAVE_EVENT = `
+local event = cjson.decode(ARGV[1])
+local clock = redis.call('TIME')
+local now = tonumber(clock[1]) * 1000 + math.floor(tonumber(clock[2]) / 1000)
+local seenKey = 'rk:event:' .. ARGV[2]
+if redis.call('EXISTS', seenKey) == 1 then return 0 end
+local sessionKey = 'rk:session:' .. ARGV[3]
+local state = redis.call('GET', sessionKey)
+if state then
+  state = cjson.decode(state)
+else
+  state = {isReturning = cjson.null}
+  if event.identityKnown then
+    local known = redis.call('HEXISTS', KEYS[2], event.visitorId)
+    redis.call('HSETNX', KEYS[2], event.visitorId, tostring(now))
+    state.isReturning = known == 1
+  end
+end
+event.isReturning = state.isReturning
+event.ts = now
+redis.call('SET', sessionKey, cjson.encode(state), 'PX', ARGV[4])
+redis.call('ZADD', KEYS[1], now, cjson.encode(event))
+redis.call('ZREMRANGEBYSCORE', KEYS[1], '-inf', now - tonumber(ARGV[4]))
+redis.call('PEXPIRE', KEYS[1], ARGV[4])
+redis.call('SET', seenKey, '1', 'PX', ARGV[4])
+if event.type == 'pageview' then redis.call('INCR', KEYS[3]) end
+return 1
+`;
+
+function shortText(value, maxLength = 200) {
+  return typeof value === "string" ? value.slice(0, maxLength) : null;
 }
 
 export default async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
   if (req.method !== "POST") return res.status(405).end();
+  if (Number(req.headers["content-length"]) > 12000) return res.status(413).end();
+  if (/bot|crawler|spider|headless/i.test(req.headers["user-agent"] || "")) return res.status(204).end();
 
   let body;
   try {
@@ -72,46 +87,49 @@ export default async function handler(req, res) {
   } catch {
     return res.status(400).end();
   }
+  const allowedTypes = ["pageview", "section_view", "click", "heartbeat"];
+  if (!allowedTypes.includes(body?.type) ||
+      typeof body.sessionId !== "string" || !body.sessionId ||
+      body.sessionId.length > 150) return res.status(400).end();
 
-  const { type, path, referrer, sessionId, visitorId, device, lang, utm, ts, section, label } = body || {};
-  if (!type || !sessionId) return res.status(400).end();
-
-  const country = req.headers["x-vercel-ip-country"] || null;
-  const cityRaw = req.headers["x-vercel-ip-city"];
-  const city = cityRaw ? decodeURIComponent(cityRaw) : null;
-
+  const sessionId = body.sessionId;
+  // Old clients without a visitor ID retain independent visits without merging everyone into "unknown".
+  const visitorId = shortText(body.visitorId, 150);
+  const usableVisitor = visitorId && visitorId !== "unknown" ? visitorId : `legacy-session:${sessionId}`;
+  let city = shortText(req.headers["x-vercel-ip-city"], 120);
+  try { city = city ? decodeURIComponent(city) : null; } catch { /* Preserve the header safely. */ }
+  const { randomUUID, createHash } = await import("node:crypto");
+  const eventId = shortText(body.eventId, 150) || randomUUID();
+  const event = {
+    type: body.type,
+    path: shortText(body.path)?.split(/[?#]/)[0] || "/",
+    section: shortText(body.section, 100),
+    label: shortText(body.label),
+    source: classifyReferrer(body.referrer),
+    country: shortText(req.headers["x-vercel-ip-country"], 3),
+    city,
+    device: shortText(body.device, 30),
+    lang: shortText(body.lang, 10),
+    utmSource: shortText(body.utm?.source),
+    utmMedium: shortText(body.utm?.medium),
+    utmCampaign: shortText(body.utm?.campaign),
+    sessionId,
+    visitorId: usableVisitor,
+    identityKnown: Boolean(visitorId && visitorId !== "unknown"),
+    eventId,
+    version: body.version === 2 ? 2 : 1,
+    activeMs: body.type === "heartbeat" ? Math.min(60000, Math.max(0, Number(body.activeMs) || 0)) : 0,
+  };
+  const sessionKey = createHash("sha256").update(usableVisitor + ":" + sessionId).digest("hex");
   try {
     const client = await getRedis();
-
-    const isReturning = type === "pageview" ? await checkReturning(client, visitorId) : null;
-
-    const event = {
-      type,
-      path: path || "/",
-      section: section || null,
-      label: label || null,
-      source: classifyReferrer(referrer),
-      country,
-      city,
-      device: device || null,
-      lang: lang || null,
-      utmSource: utm?.source || null,
-      sessionId,
-      visitorId: visitorId || null,
-      isReturning,
-      ts: ts || Date.now(),
-    };
-
-    await client.rPush(EVENTS_KEY, JSON.stringify(event));
-    await client.expire(EVENTS_KEY, 60 * 60 * 24 * 30); // biztonsági háló, minden új eseménnyel újraindul — gyakorlatilag sosem jár le, amíg van forgalom
-
-    // Örökké növekvő, soha nem törlődő összesítő (nincs rajta lejárat)
-    if (type === "pageview") await client.incr("rk:totals:pageviews");
-
+    await client.eval(SAVE_EVENT, {
+      keys: ["rk:events:v2", "rk:visitors:first_seen", "rk:totals:pageviews"],
+      arguments: [JSON.stringify(event), eventId, sessionKey, String(RETENTION_MS)],
+    });
     return res.status(204).end();
-  } catch (err) {
-    console.error("track hiba:", err.message);
-    // A követés soha ne törje el a felhasználói élményt — csendben nyelje el
-    return res.status(204).end();
+  } catch (error) {
+    console.error("Analytics event could not be saved:", error.message);
+    return res.status(503).json({ error: "Measurement unavailable" });
   }
 }
