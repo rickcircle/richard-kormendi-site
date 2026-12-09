@@ -127,5 +127,6 @@ export default async function handler(req, res) {
     return richardDigest(req, res);
   }
   const [richard, emili] = await runReports(req, [richardDigest, emiliDigest]);
+  console.info("Analytics reports completed:", JSON.stringify({ richard: richard.body, emili: emili.body }));
   return res.status(richard.status >= 400 || emili.status >= 400 ? 500 : 200).json({ richard: richard.body, emili: emili.body });
 }
