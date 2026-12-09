@@ -99,3 +99,16 @@ test("cron fails closed when secret is absent or wrong", async () => {
     res = response(); await handler({ method: "GET", headers: { authorization: "Bearer wrong" } }, res); assert.equal(res.statusCode, 401);
   } finally { if (previous === undefined) delete process.env.CRON_SECRET; else process.env.CRON_SECRET = previous; }
 });
+
+test("empty Richard report does not skip Emili report", async () => {
+  const { runReports } = await import("../api/analytics-digest.js");
+  let sent = 0;
+  const results = await runReports({}, [async (_req, res) => res.status(200).json({ skipped: "No visitors" }), async (_req, res) => { sent++; res.status(200).json({ ok: true }); }]);
+  assert.equal(sent, 1); assert.equal(results[0].body.skipped, "No visitors"); assert.equal(results[1].body.ok, true);
+});
+test("one failed report does not prevent the other site from sending", async () => {
+  const { runReports } = await import("../api/analytics-digest.js");
+  let sent = false;
+  const results = await runReports({}, [async () => { throw new Error("Unavailable"); }, async (_req, res) => { sent = true; res.status(200).json({ ok: true }); }]);
+  assert.equal(sent, true); assert.equal(results[0].status, 500); assert.equal(results[1].status, 200);
+});

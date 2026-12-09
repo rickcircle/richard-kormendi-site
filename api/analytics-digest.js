@@ -3,6 +3,7 @@
 // Existing REDIS_URL, RESEND_API_KEY, DIGEST_FROM_EMAIL, DIGEST_TO_EMAIL,
 // CRON_SECRET settings are reused; no recipient or schedule changes.
 import { createClient } from "redis";
+import emiliDigest from "../lib/emili/digest.js";
 import { randomUUID } from "node:crypto";
 import { summarize, buildReport, formatTime } from "../lib/analytics.js";
 
@@ -50,7 +51,7 @@ export async function deliverPending(client, pending, token, send = fetch) {
   if (!committed) throw new Error("Email accepted; checkpoint pending retry with the same idempotency key");
 }
 
-export default async function handler(req, res) {
+async function richardDigest(req, res) {
   if (req.method !== "GET") return res.status(405).end();
   if (!process.env.CRON_SECRET) return res.status(500).json({ error: "Missing cron authentication configuration" });
   const provided = req.headers.authorization?.replace(/^Bearer /, "") || req.query?.secret;
@@ -102,4 +103,29 @@ export default async function handler(req, res) {
   } finally {
     if (client && locked) await client.eval(RELEASE, { keys: [LOCK], arguments: [token] }).catch(() => {});
   }
+}
+
+// Both sites use the existing server-side credentials. Empty windows are skipped
+// independently, and a failure on one site cannot prevent the other's report.
+export async function runReports(req, reporters) {
+  return Promise.all(reporters.map(async reporter => {
+    const result = { status: 200, body: null };
+    const response = {
+      status(code) { result.status = code; return this; },
+      json(body) { result.body = body; return this; },
+      end() { return this; },
+    };
+    try { await reporter(req, response); }
+    catch { result.status = 500; result.body = { error: "Report unavailable" }; }
+    return result;
+  }));
+}
+
+export default async function handler(req, res) {
+  const secret = req.headers.authorization?.replace(/^Bearer /, "") || req.query?.secret;
+  if (!process.env.EMILI_DIGEST_TO_EMAIL || req.method !== "GET" || !process.env.CRON_SECRET || secret !== process.env.CRON_SECRET) {
+    return richardDigest(req, res);
+  }
+  const [richard, emili] = await runReports(req, [richardDigest, emiliDigest]);
+  return res.status(richard.status >= 400 || emili.status >= 400 ? 500 : 200).json({ richard: richard.body, emili: emili.body });
 }
