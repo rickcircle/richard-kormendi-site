@@ -78,6 +78,11 @@ export default async function handler(req, res) {
         client.get("rk:totals:pageviews"), client.hLen("rk:visitors:first_seen"), client.hExists("rk:visitors:first_seen", "unknown"),
       ]);
       const summary = summarize(parseEvents([...legacy, ...current]), from, to);
+      if (summary.sessionCount === 0) {
+        const committed = await client.eval(COMMIT, { keys: [LOCK, LAST_RUN, PENDING], arguments: [token, String(to)] });
+        if (!committed) throw new Error("Digest lock lost while skipping the empty report");
+        return res.status(200).json({ ok: true, skipped: "No visitors", windowFrom: from, windowTo: to });
+      }
       const html = buildReport(summary, from, to, { pageviews: pageviews || "0", visitors: Math.max(0, visitors - Number(hadUnknown)) });
       pending = {
         from, to, createdAt: to,
